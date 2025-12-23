@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css" />
+  <title>Digital Options Calculator</title>
+
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+  <h1>Digital Options Calculator</h1>
+
+  <p>
+    <strong>Concept:</strong><br>
+    Digital (binary) options pay a fixed amount if the option finishes in-the-money at maturity.
+  </p>
+
+  <p>
+    <strong>Pricing Formula:</strong><br>
+    $$V_\text{call} = e^{-rT} N(d_2), \quad V_\text{put} = e^{-rT} N(-d_2)$$
+  </p>
+
+  <p>
+    <strong>Where:</strong><br>
+    $$d_2 = \frac{\ln(S_0/X) + (r - 0.5\sigma^2)T}{\sigma \sqrt{T}}$$
+  </p>
+
+  <label>Spot Price S₀:</label>
+  <input id="spot" placeholder="e.g., 100" />
+
+  <label>Strike Price X:</label>
+  <input id="strike" placeholder="e.g., 105" />
+
+  <label>Risk-Free Rate r (decimal):</label>
+  <input id="rate" placeholder="e.g., 0.05" />
+
+  <label>Time to Maturity T (years):</label>
+  <input id="time" placeholder="e.g., 0.5" />
+
+  <label>Volatility σ (decimal):</label>
+  <input id="vol" placeholder="e.g., 0.2" />
+
+  <button class="btn" onclick="calculateDigitalOptions()">Calculate</button>
+
+  <div id="output" class="result"></div>
+
+  <hr style="margin: 30px 0;">
+
+  <h2>Interpretation</h2>
+  <ul>
+    <li>The price is the <strong>discounted expected payoff</strong> under the risk-neutral measure.</li>
+    <li>Digital options are sensitive to volatility, spot price, and time to maturity.</li>
+    <li>Unlike vanilla options, delta is not used directly for pricing; instead, <strong>d₂</strong> captures the probability of finishing in-the-money.</li>
+  </ul>
+
+  <h2>Key Assumptions</h2>
+  <ul>
+    <li>Black–Scholes assumptions apply: no arbitrage, frictionless market, lognormal underlying, constant volatility, and constant risk-free rate.</li>
+    <li>Payoff occurs only at maturity (European-style).</li>
+    <li>Continuous compounding is used for discounting.</li>
+  </ul>
+
+<script>
+  function normCDF(x) {
+    // Abramowitz and Stegun approximation
+    const a1 = 0.31938153;
+    const a2 = -0.356563782;
+    const a3 = 1.781477937;
+    const a4 = -1.821255978;
+    const a5 = 1.330274429;
+    const k = 1.0 / (1.0 + 0.2316419 * Math.abs(x));
+    const poly = ((((a5 * k + a4) * k + a3) * k + a2) * k + a1) * k;
+    const approx = 1.0 - (1 / Math.sqrt(2 * Math.PI)) * Math.exp(-0.5 * x * x) * poly;
+    return x >= 0 ? approx : 1 - approx;
+  }
+
+  function calculateDigitalOptions() {
+    let S = parseFloat(document.getElementById("spot").value);
+    let X = parseFloat(document.getElementById("strike").value);
+    let r = parseFloat(document.getElementById("rate").value);
+    let T = parseFloat(document.getElementById("time").value);
+    let sigma = parseFloat(document.getElementById("vol").value);
+
+    if ([S, X, r, T, sigma].some(v => isNaN(v))) {
+      document.getElementById("output").innerText =
+        "Error: Please enter valid numerical values.";
+      return;
+    }
+
+    // calculate d2
+    let d2 = (Math.log(S / X) + (r - 0.5 * sigma * sigma) * T) / (sigma * Math.sqrt(T));
+
+    // digital call and put prices
+    let Vcall = Math.exp(-r * T) * normCDF(d2);
+    let Vput = Math.exp(-r * T) * normCDF(-d2);
+
+    document.getElementById("output").innerText =
+      `Digital Call Option Price = ${Vcall.toFixed(4)}\n` +
+      `Digital Put Option Price = ${Vput.toFixed(4)}\n\n` +
+      `Payoff Call: 1 if S_T > X, else 0\n` +
+      `Payoff Put: 1 if S_T < X, else 0`;
+  }
+</script>
+
+</body>
+</html>

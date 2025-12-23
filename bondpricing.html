@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css" />
+  <title>Bond Pricing Calculator</title>
+
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+  <h1>Bond Pricing Calculator</h1>
+
+  <p>
+    Formula: $$P = \sum_{t=1}^{T} \frac{C}{(1+r)^t} + \frac{FV}{(1+r)^T}$$
+    <br>
+    Where: <br>
+    $C$ = Coupon Payment per period <br>
+    $T$ = Total number of periods <br>
+    $FV$ = Face Value <br>
+    $r$ = Discount Rate / Yield per period
+  </p>
+
+  <label>Coupon Payment (C):</label>
+  <input id="coupon" placeholder="Enter coupon payment" />
+
+  <label>Number of Periods (T):</label>
+  <input id="periods" placeholder="Enter number of periods" />
+
+  <label>Face Value (FV):</label>
+  <input id="face" placeholder="Enter face value" />
+
+  <label>Discount Rate / Yield (r, decimal):</label>
+  <input id="rate" placeholder="Enter discount rate, e.g., 0.05" />
+
+  <button class="btn" onclick="calculateBond()">Calculate Bond Price</button>
+
+  <div id="output" class="result"></div>
+
+  <hr style="margin: 30px 0;">
+
+  <h2>Model Interpretation</h2>
+  <ul>
+    <li>The bond price is the present value of all future cash flows (coupons + face value).</li>
+    <li>A higher discount rate lowers the bond price, and vice versa.</li>
+    <li>This formula is suitable for fixed-rate, non-callable bonds.</li>
+  </ul>
+
+  <h2>Key Assumptions</h2>
+  <ul>
+    <li>Coupons are paid at regular, known intervals.</li>
+    <li>Discount rate (yield) is constant over the bond's life.</li>
+    <li>No default risk or transaction costs are included.</li>
+    <li>Payments are made at the end of each period.</li>
+  </ul>
+
+  <script>
+    function calculateBond() {
+      const C = parseFloat(document.getElementById("coupon").value);
+      const T = parseInt(document.getElementById("periods").value);
+      const FV = parseFloat(document.getElementById("face").value);
+      const r = parseFloat(document.getElementById("rate").value);
+
+      if ([C, T, FV, r].some(v => isNaN(v))) {
+        document.getElementById("output").innerText = "Error: Please enter valid numerical values.";
+        return;
+      }
+
+      let P = 0;
+      for (let t = 1; t <= T; t++) {
+        P += C / Math.pow(1 + r, t);
+      }
+      P += FV / Math.pow(1 + r, T);
+
+      document.getElementById("output").innerText =
+        `Bond Price = ${P.toFixed(4)}`;
+    }
+  </script>
+
+</body>
+</html>

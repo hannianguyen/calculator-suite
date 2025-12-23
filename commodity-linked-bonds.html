@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css" />
+  <title>Commodity-Linked Bond Calculator</title>
+
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+  <h1>Commodity-Linked Bond Calculator</h1>
+
+  <p>
+    Formula: $$P_b = P_f + \lambda \Delta C$$
+    <br>
+    Where: <br>
+    $P_f$ = Base bond price <br>
+    $\lambda$ = Sensitivity of bond to commodity price <br>
+    $\Delta C$ = Change in commodity price
+  </p>
+
+  <label>Base Bond Price (Pₓ):</label>
+  <input id="basePrice" placeholder="Enter base bond price" />
+
+  <label>Sensitivity Coefficient (λ):</label>
+  <input id="lambda" placeholder="Enter λ (lambda)" />
+
+  <label>Change in Commodity Price (ΔC):</label>
+  <input id="deltaC" placeholder="Enter change in commodity price" />
+
+  <button class="btn" onclick="calculateCommodityBond()">Calculate Bond Price</button>
+
+  <div id="output" class="result"></div>
+
+  <hr style="margin: 30px 0;">
+
+  <h2>Model Interpretation</h2>
+  <ul>
+    <li>The bond price moves linearly with commodity price changes.</li>
+    <li>Higher λ implies higher sensitivity to the underlying commodity.</li>
+    <li>This is useful for hedging commodity risk or pricing structured products.</li>
+  </ul>
+
+  <h2>Key Assumptions</h2>
+  <ul>
+    <li>Commodity price changes are accurately estimated.</li>
+    <li>Sensitivity λ is constant over the bond's life.</li>
+    <li>Other market factors (interest rates, credit risk) are ignored.</li>
+    <li>No default risk in the base bond.</li>
+  </ul>
+
+  <script>
+    function calculateCommodityBond() {
+      const Pf = parseFloat(document.getElementById("basePrice").value);
+      const lambda = parseFloat(document.getElementById("lambda").value);
+      const deltaC = parseFloat(document.getElementById("deltaC").value);
+
+      if ([Pf, lambda, deltaC].some(v => isNaN(v))) {
+        document.getElementById("output").innerText = "Error: Please enter valid numerical values.";
+        return;
+      }
+
+      const Pb = Pf + lambda * deltaC;
+
+      document.getElementById("output").innerText =
+        `Commodity-Linked Bond Price = ${Pb.toFixed(4)}`;
+    }
+  </script>
+
+</body>
+</html>

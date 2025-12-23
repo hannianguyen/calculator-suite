@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css" />
+<title>GBM Simulator (Enhanced)</title>
+
+<!-- MathJax -->
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<h1>Geometric Brownian Motion (GBM) Simulator</h1>
+
+<p>GBM models asset prices as:
+$$dS_t = \mu S_t dt + \sigma S_t dW_t$$
+where μ = drift, σ = volatility, W = Wiener process.</p>
+
+<label>Initial Price S₀:</label>
+<input id="spot" placeholder="Enter initial asset price" />
+
+<label>Drift μ (decimal):</label>
+<input id="drift" placeholder="Expected return" />
+
+<label>Volatility σ (decimal):</label>
+<input id="volatility" placeholder="Enter volatility" />
+
+<label>Time Horizon T (years):</label>
+<input id="time" placeholder="Enter time horizon" />
+
+<label>Number of Steps:</label>
+<input id="steps" placeholder="Time steps per simulation" />
+
+<label>Number of Simulations:</label>
+<input id="sims" placeholder="Number of simulated paths" />
+
+<label>Number of Paths to Plot:</label>
+<input id="plotPaths" placeholder="e.g., 10" />
+
+<button class="btn" onclick="calculateGBM()">Run Simulation</button>
+
+<div id="output" class="result" style="white-space: pre-line;"></div>
+
+
+<hr style="margin:30px 0;">
+<h2>Interpretation</h2>
+<ul>
+  <li>GBM assumes continuous compounding with drift μ and volatility σ.</li>
+  <li>Simulations provide probabilistic distribution of asset prices and returns.</li>
+  <li>Useful for Monte Carlo pricing, VaR, and scenario analysis.</li>
+</ul>
+
+<h2>Key Assumptions</h2>
+<ul>
+  <li>Continuous paths (no jumps).</li>
+  <li>Constant drift μ and volatility σ.</li>
+  <li>Random shocks are normally distributed and independent.</li>
+  <li>No arbitrage, frictionless market.</li>
+</ul>
+
+<script>
+function randomNormal() {
+  let u=0,v=0;
+  while(u===0) u=Math.random();
+  while(v===0) v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+
+function calculateGBM() {
+  const S0 = parseFloat(document.getElementById("spot").value);
+  const mu = parseFloat(document.getElementById("drift").value);
+  const sigma = parseFloat(document.getElementById("volatility").value);
+  const T = parseFloat(document.getElementById("time").value);
+  const steps = parseInt(document.getElementById("steps").value);
+  const N = parseInt(document.getElementById("sims").value);
+  const plotN = parseInt(document.getElementById("plotPaths").value) || 10;
+
+  if([S0,mu,sigma,T,steps,N].some(v=>isNaN(v) || v<=0)) {
+    document.getElementById("output").innerText="Error: Enter valid positive numerical values.";
+    return;
+  }
+
+  const dt = T/steps;
+  const allPaths = [];
+  const finalPrices = [];
+  const logReturns = [];
+
+  for(let i=0;i<N;i++){
+    let S=S0;
+    const path=[S0];
+    for(let t=0;t<steps;t++){
+      const z=randomNormal();
+      S*=Math.exp((mu-0.5*sigma*sigma)*dt + sigma*Math.sqrt(dt)*z);
+      path.push(S);
+    }
+    allPaths.push(path);
+    finalPrices.push(S);
+    logReturns.push(Math.log(S/S0));
+  }
+
+  const meanPrice = finalPrices.reduce((a,b)=>a+b,0)/N;
+  const stdPrice = Math.sqrt(finalPrices.reduce((a,b)=>a+Math.pow(b-meanPrice,2),0)/N);
+  const meanLog = logReturns.reduce((a,b)=>a+b,0)/N;
+  const stdLog = Math.sqrt(logReturns.reduce((a,b)=>a+Math.pow(b-meanLog,2),0)/N);
+
+  const theoMeanLog = (mu-0.5*sigma*sigma)*T;
+  const theoVarLog = sigma*sigma*T;
+
+  document.getElementById("output").innerText=
+    `Simulated Final Prices:\n`+
+    `Average = ${meanPrice.toFixed(4)}\n`+
+    `Std Dev = ${stdPrice.toFixed(4)}\n\n`+
+    `Simulated Log Returns:\n`+
+    `Mean = ${meanLog.toFixed(4)}, Std Dev = ${stdLog.toFixed(4)}\n\n`+
+    `Theoretical Log Return:\n`+
+    `Mean = ${theoMeanLog.toFixed(4)}, Variance = ${theoVarLog.toFixed(4)}`;
+
+}
+</script>
+
+</body>
+</html>

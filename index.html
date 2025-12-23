@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css" />
+  <title>Quantitative Finance & Risk Analytics</title>
+
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+
+</head>
+
+<body>
+
+<div>
+  <h1>Quantitative Finance & Risk Analytics</h1>
+
+  <!-- FUTURES -->
+  <h2>Futures Pricing</h2>
+  <div>
+    <div>
+      <a class="btn" href="cost-of-carry.html">
+        Cost of Carry Model →
+      </a>
+      $$F_t = S_t e^{(r + d)T}$$
+    </div>
+  </div>
+<!--  OPTIONS -->
+<h2>Option Pricing</h2>
+<div>
+  <!-- European Options (Black-Scholes) -->
+  <h3>European Options (Black-Scholes)</h3>
+  <div>
+    <a class="btn" href="black-scholes.html">
+      Black-Scholes Call Option →
+    </a>
+    $$C = S_0 N(d_1) - X e^{-rT} N(d_2)$$
+  </div>
+
+  <div>
+    <a class="btn" href="black-scholes.html">
+      Black-Scholes Parameters →
+    </a>
+    $$d_1 = \frac{\ln(S_0/X) + (r + \frac{1}{2}\sigma^2)T}{\sigma\sqrt{T}}$$
+    $$d_2 = d_1 - \sigma\sqrt{T}$$
+  </div>
+
+  <!-- Digital Options -->
+  <h3>Digital Options</h3>
+  <div>
+    <a class="btn" href="digital-option.html">
+      Digital Call Option →
+    </a>
+    <!-- Conceptual payoff -->
+    $$\text{Payoff} =
+    \begin{cases}
+    1, & S_T > X \\
+    0, & S_T \le X
+    \end{cases}$$
+    <br>
+    <!-- Pricing formula -->
+    $$\text{Price (today)}: V_{\text{call}} = e^{-rT} N(d_2)$$
+  </div>
+
+  <div>
+    <a class="btn" href="digital-option.html">
+      Digital Put Option →
+    </a>
+    <!-- Conceptual payoff -->
+    $$\text{Payoff} =
+    \begin{cases}
+    1, & S_T < X \\
+    0, & S_T \ge X
+    \end{cases}$$
+    <br>
+    <!-- Pricing formula -->
+    $$\text{Price (today)}: V_{\text{put}} = e^{-rT} N(-d_2)$$
+  </div>
+</div>
+
+  <!-- STOCHASTIC -->
+  <h2>Stochastic Models</h2>
+  <div>
+    <div>
+      <a class="btn" href="gbm-simulator.html">
+        Geometric Brownian Motion →
+      </a>
+      $$dS_t = \mu S_t dt + \sigma S_t dW_t$$
+    </div>
+
+    <div>
+      <a class="btn" href="monte-carlo.html">
+        GBM Discrete Simulation →
+      </a>
+      $$S_{t+\Delta t} = S_t \exp\left[(\mu - \frac{1}{2}\sigma^2)\Delta t + \sigma\sqrt{\Delta t}Z\right]$$
+    </div>
+  </div>
+
+  <!-- RISK -->
+  <h2>Risk Management</h2>
+  <div>
+    <div>
+      <a class="btn" href="value-at-risk.html">
+        Value at Risk (VaR) →
+      </a>
+      $$VaR = Z_\alpha \sigma \sqrt{h} P$$
+    </div>
+
+    <div>
+      <a class="btn" href="risk-neutral-pricing.html">
+        Risk-Neutral Pricing →
+      </a>
+      $$V = e^{-rT}\mathbb{E}[\text{Payoff}]$$
+    </div>
+  </div>
+
+  <!-- STRUCTURED NOTES -->
+<h2>Structured Notes</h2>
+<div>
+  <div>
+    <a class="btn" href="structured-note.html">
+      Structured Note Pricing →
+    </a>
+    $$P_n = F + \alpha (C_T - C_0)$$
+  </div>
+</div>
+
+
+  <!-- CREDIT -->
+  <h2>Credit Risk</h2>
+  <div>
+    <div>
+      <a class="btn" href="altman-z.html">
+        Altman Z-Score →
+      </a>
+      $$Z = 1.2X_1 + 1.4X_2 + 3.3X_3 + 0.6X_4 + 0.999X_5$$
+    </div>
+  </div>
+
+  <!-- FIXED INCOME -->
+<h2>Fixed Income</h2>
+<div>
+  <div>
+    <a class="btn" href="bondpricing.html">
+      Bond Pricing →
+    </a>
+    $$P = \sum_{t=1}^{T} \frac{C}{(1+r)^t} + \frac{FV}{(1+r)^T}$$
+  </div>
+  <div style="margin-top: 15px;">
+    <a class="btn" href="commodity-linked-bonds.html">
+      Commodity-Linked Bond →
+    </a>
+    $$P_b = P_f + \lambda \Delta C$$
+  </div>
+</div>
+
+
+  <!-- STATISTICS -->
+  <h2>Statistics</h2>
+  <div>
+    <div>
+      <a class="btn" href="regression.html">
+        Linear Regression →
+      </a>
+      $$Y = \alpha + \beta X + \varepsilon$$
+    </div>
+
+    <div>
+      <a class="btn" href="statistics.html">
+        Expected Value →
+      </a>
+      $$E[X] = \sum x_i p_i$$
+    </div>
+
+    <div>
+      <a class="btn" href="statistics.html">
+        Variance & Standard Deviation →
+      </a>
+      $$\text{Var}(X) = E[(X-\mu)^2]$$
+      $$\sigma = \sqrt{\text{Var}(X)}$$
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

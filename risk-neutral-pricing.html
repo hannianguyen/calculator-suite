@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css" />
+  <title>Risk-Neutral Pricing Calculator</title>
+
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    .scenario {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .scenario input {
+      width: 100px;
+    }
+    table {
+      border-collapse: collapse;
+      margin-top: 15px;
+      width: 100%;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Risk-Neutral Pricing Calculator</h1>
+
+  <p>
+    <strong>Pricing Principle:</strong><br>
+    The value of a derivative equals the discounted expected payoff
+    under the <em>risk-neutral probability measure</em>.
+  </p>
+
+  <p>
+    $$V_0 = e^{-rT}\,\mathbb{E}^{\mathbb{Q}}[\text{Payoff}]$$
+  </p>
+
+  <label>Risk-Free Rate r (decimal):</label>
+  <input id="rate" placeholder="e.g., 0.05" />
+
+  <label>Time to Maturity T (years):</label>
+  <input id="time" placeholder="e.g., 1" />
+
+  <h3>Payoff Scenarios</h3>
+  <div id="scenarios">
+    <div class="scenario">
+      <input class="payoff" placeholder="Payoff $" />
+      <input class="prob" placeholder="Probability" />
+      <button onclick="removeScenario(this)">❌</button>
+    </div>
+  </div>
+  <button onclick="addScenario()">➕ Add Scenario</button>
+
+  <br><br>
+  <button class="btn" onclick="calculateRiskNeutral()">Calculate Risk-Neutral Price</button>
+
+  <div id="output" class="result"></div>
+
+  <hr style="margin: 30px 0;">
+
+  <h2>Model Interpretation</h2>
+  <ul>
+    <li>The expected payoff is computed under the <strong>risk-neutral measure (𝑸)</strong></li>
+    <li>Risk preferences do not enter the pricing equation</li>
+    <li>All assets are assumed to earn the <strong>risk-free rate</strong> in expectation</li>
+  </ul>
+
+  <h2>Key Assumptions</h2>
+  <ul>
+    <li>No arbitrage opportunities</li>
+    <li>Complete or sufficiently hedgeable market</li>
+    <li>Constant and known risk-free interest rate</li>
+    <li>Correct specification of the payoff distribution under 𝑸</li>
+    <li>Continuous compounding</li>
+  </ul>
+
+  <p style="opacity: 0.85;">
+    ⚠️ This framework is the foundation of Black–Scholes, binomial trees, and Monte Carlo pricing.
+  </p>
+
+<script>
+function addScenario() {
+  const container = document.getElementById('scenarios');
+  const div = document.createElement('div');
+  div.className = 'scenario';
+  div.innerHTML = `
+    <input class="payoff" placeholder="Payoff $" />
+    <input class="prob" placeholder="Probability" />
+    <button onclick="removeScenario(this)">❌</button>
+  `;
+  container.appendChild(div);
+}
+
+function removeScenario(btn) {
+  btn.parentElement.remove();
+}
+
+function calculateRiskNeutral() {
+  const r = parseFloat(document.getElementById('rate').value);
+  const T = parseFloat(document.getElementById('time').value);
+  const payoffs = Array.from(document.getElementsByClassName('payoff')).map(i => parseFloat(i.value));
+  const probs = Array.from(document.getElementsByClassName('prob')).map(i => parseFloat(i.value));
+
+  if ([r, T].some(v => isNaN(v)) || payoffs.some(isNaN) || probs.some(isNaN)) {
+    document.getElementById('output').innerText = "Error: Enter all numerical values.";
+    return;
+  }
+
+  const sumProb = probs.reduce((a,b)=>a+b,0);
+  if (Math.abs(sumProb - 1) > 0.0001) {
+    document.getElementById('output').innerText = "Error: Probabilities must sum to 1.";
+    return;
+  }
+
+  const expectedPayoff = payoffs.reduce((sum, val, i) => sum + val * probs[i], 0);
+  const V = expectedPayoff * Math.exp(-r * T);
+
+  // Build table output
+  let html = "<table><tr><th>Payoff ($)</th><th>Probability</th><th>Contribution</th></tr>";
+  payoffs.forEach((p, i) => {
+    html += `<tr><td>${p}</td><td>${probs[i]}</td><td>${(p*probs[i]).toFixed(4)}</td></tr>`;
+  });
+  html += `</table><br><strong>Expected Payoff = ${expectedPayoff.toFixed(4)}</strong>`;
+  html += `<br><strong>Risk-Neutral Price = ${V.toFixed(4)}</strong>`;
+
+  document.getElementById('output').innerHTML = html;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <title>Pearson & Regression Calculator</title>
+</head>
+<body>
+
+  <h1>Pearson's r & Regression Line Calculator</h1>
+
+  <label>Enter X values (comma separated):</label>
+  <input id="xvalues" placeholder="e.g. 1,2,3,4" />
+
+  <label>Enter Y values (comma separated):</label>
+  <input id="yvalues" placeholder="e.g. 2,4,5,7" />
+
+  <label>Enter an X value to predict Y:</label>
+  <input id="predictx" placeholder="e.g. 5" />
+
+  <button class="btn" onclick="calculate()">Calculate</button>
+
+  <div id="output" class="result"></div>
+
+  <script>
+    function mean(arr) { return arr.reduce((a,b)=>a+b,0)/arr.length; }
+
+    function calculate() {
+      let xs = document.getElementById("xvalues").value.split(',').map(Number);
+      let ys = document.getElementById("yvalues").value.split(',').map(Number);
+      let px = parseFloat(document.getElementById("predictx").value);
+
+      if(xs.length !== ys.length || xs.length < 2) {
+        document.getElementById("output").innerText = "Error: X and Y must have the same number of values (at least 2).";
+        return;
+      }
+
+      let n = xs.length;
+      let avgX = mean(xs), avgY = mean(ys);
+      let sx = Math.sqrt(xs.map(x => (x-avgX)**2).reduce((a,b)=>a+b)/(n-1));
+      let sy = Math.sqrt(ys.map(y => (y-avgY)**2).reduce((a,b)=>a+b)/(n-1));
+      let zx = xs.map(x => (x-avgX)/sx);
+      let zy = ys.map(y => (y-avgY)/sy);
+      let r = zx.map((z,i)=>z*zy[i]).reduce((a,b)=>a+b)/(n-1);
+      let b_y = r*(sy/sx), a_y = avgY - b_y*avgX;
+      let predictedY = a_y + b_y*px;
+
+      document.getElementById("output").innerText =
+        `Average X: ${avgX.toFixed(2)}\nAverage Y: ${avgY.toFixed(2)}\n\n`+
+        `Std Dev X: ${sx.toFixed(2)}\nStd Dev Y: ${sy.toFixed(2)}\n\n`+
+        `Zx: ${JSON.stringify(zx.map(z=>z.toFixed(2)))}\n`+
+        `Zy: ${JSON.stringify(zy.map(z=>z.toFixed(2)))}\n\n`+
+        `Pearson r: ${r.toFixed(2)}\n`+
+        `Regression Line: y = ${a_y.toFixed(2)} + ${b_y.toFixed(2)}x\n`+
+        `Predicted y for x = ${px}: ${predictedY.toFixed(2)}`;
+    }
+  </script>
+
+</body>
+</html>

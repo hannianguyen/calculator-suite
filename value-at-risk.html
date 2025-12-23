@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css" />
+  <title>Value at Risk (VaR) Calculator</title>
+
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+
+  <h1>Value at Risk (VaR) Calculator</h1>
+
+  <p>
+    $$VaR = Z_{\alpha} \cdot \sigma \cdot \sqrt{h} \cdot P$$
+  </p>
+
+  <label>Portfolio Value (P):</label>
+  <input id="portfolio" placeholder="e.g. 1000000" />
+
+  <label>Portfolio Volatility (σ, decimal):</label>
+  <input id="volatility" placeholder="e.g. 0.02" />
+
+  <label>Time Horizon (h, days):</label>
+  <input id="horizon" placeholder="e.g. 10" />
+
+  <label>Confidence Level:</label>
+  <select id="confidence" onchange="updateZScore()">
+    <option value="1.65">95%</option>
+    <option value="2.33">99%</option>
+  </select>
+
+  <p style="margin-top: 8px; opacity: 0.85;">
+    Corresponding Z-Score: <strong id="zDisplay">1.65</strong>
+  </p>
+
+  <button class="btn" onclick="calculateVaR()">Calculate VaR</button>
+
+  <div id="output" class="result"></div>
+
+  <script>
+    function updateZScore() {
+      const z = document.getElementById("confidence").value;
+      document.getElementById("zDisplay").innerText = z;
+    }
+
+    function calculateVaR() {
+      const P = parseFloat(document.getElementById("portfolio").value);
+      const sigma = parseFloat(document.getElementById("volatility").value);
+      const h = parseFloat(document.getElementById("horizon").value);
+      const Z = parseFloat(document.getElementById("confidence").value);
+
+      if ([P, sigma, h, Z].some(v => isNaN(v))) {
+        document.getElementById("output").innerText =
+          "Error: Please enter valid numerical values.";
+        return;
+      }
+
+      const VaR = Z * sigma * Math.sqrt(h) * P;
+
+      document.getElementById("output").innerText =
+        `Value at Risk (VaR) = ${VaR.toFixed(2)}`;
+    }
+  </script>
+  <h2>Model Assumptions</h2>
+  <ul>
+    <li>Asset returns are <strong>normally distributed</strong></li>
+    <li>Portfolio volatility is <strong>constant</strong> over the time horizon</li>
+    <li>Portfolio is <strong>linear</strong> (no options or nonlinear payoffs)</li>
+    <li>No fat tails, skewness, or jump risk</li>
+    <li>Markets are liquid; positions can be closed instantly</li>
+    <li>Historical volatility is a good proxy for future risk</li>
+  </ul>
+
+  <p style="opacity: 0.85;">
+    ⚠️ <em>VaR may underestimate risk during periods of market stress.</em>
+  </p>
+</body>
+</html>

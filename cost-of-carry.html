@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css" />
+  <title>Cost of Carry Futures Price Calculator</title>
+
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+  <h1>Cost of Carry Futures Price Calculator</h1>
+
+  <p>
+    The <strong>Cost of Carry Model</strong> prices a futures contract based on spot price, 
+    carrying costs, and time to maturity:
+    $$F_t = S_t e^{(r + d)T}$$
+  </p>
+
+  <label>Spot Price Sₜ ($):</label>
+  <input id="spot" placeholder="Enter spot price" />
+
+  <label>Risk-Free Rate r (decimal):</label>
+  <input id="rate" placeholder="Enter risk-free rate, e.g., 0.05" />
+
+  <label>Storage Cost / Dividend d (decimal):</label>
+  <input id="storage" placeholder="Enter storage cost or dividend yield, e.g., 0.02" />
+
+  <label>Time to Maturity T (years):</label>
+  <input id="time" placeholder="Enter time to maturity in years" />
+
+  <button class="btn" onclick="calculateFutures()">Calculate Futures Price</button>
+
+  <div id="output" class="result" style="margin-top:15px;"></div>
+
+  <canvas id="futuresChart" width="600" height="300" style="border:1px solid #ccc; margin-top:20px;"></canvas>
+
+  <hr style="margin:30px 0;">
+
+  <h2>Interpretation</h2>
+  <ul>
+    <li>The futures price reflects the <strong>spot price adjusted for carrying costs</strong>.</li>
+    <li>Positive storage costs or dividend yields increase or decrease the fair futures price.</li>
+    <li>Useful for pricing commodity, equity, and FX futures.</li>
+  </ul>
+
+  <h2>Key Assumptions</h2>
+  <ul>
+    <li>Continuous compounding of interest rates.</li>
+    <li>Carrying costs are known and constant.</li>
+    <li>Market is frictionless and arbitrage-free.</li>
+    <li>No sudden jumps in spot price (continuous paths).</li>
+  </ul>
+
+<script>
+function calculateFutures() {
+  const S = parseFloat(document.getElementById("spot").value);
+  const r = parseFloat(document.getElementById("rate").value);
+  const d = parseFloat(document.getElementById("storage").value);
+  const T = parseFloat(document.getElementById("time").value);
+
+  if ([S, r, d, T].some(v => isNaN(v))) {
+    document.getElementById("output").innerText = "Error: Please enter valid numerical values.";
+    return;
+  }
+
+  const F = S * Math.exp((r + d) * T);
+  document.getElementById("output").innerText = `Fair Futures Price Fₜ = ${F.toFixed(4)}`;
+
+  // Generate data for the graph
+  const steps = 100;
+  const dt = T / steps;
+  const times = [];
+  const prices = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i * dt;
+    times.push(t.toFixed(2));
+    prices.push(S * Math.exp((r + d) * t));
+  }
+
+  drawChart(times, prices);
+}
+
+function drawChart(times, prices) {
+  const canvas = document.getElementById("futuresChart");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const maxPrice = Math.max(...prices);
+  const minPrice = Math.min(...prices);
+
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height - ((prices[0]-minPrice)/(maxPrice-minPrice)*canvas.height));
+
+  for (let i = 1; i < prices.length; i++) {
+    const x = i * (canvas.width / (prices.length - 1));
+    const y = canvas.height - ((prices[i]-minPrice)/(maxPrice-minPrice)*canvas.height);
+    ctx.lineTo(x, y);
+  }
+
+  ctx.strokeStyle = 'blue';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Optional: draw axes
+  ctx.strokeStyle = 'black';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height);
+  ctx.lineTo(canvas.width, canvas.height); // x-axis
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, canvas.height); // y-axis
+  ctx.stroke();
+}
+</script>
+
+</body>
+</html>

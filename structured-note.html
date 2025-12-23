@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css" />
+  <title>Structured Note Pricing Calculator</title>
+
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+  <h1>Structured Note Pricing Calculator</h1>
+
+  <p>
+    Formula: $$P_n = F + \alpha (C_T - C_0)$$ <br>
+    Where: <br>
+    $F$ = Fixed component<br>
+    $\alpha$ = Participation rate<br>
+    $C_T$ = Underlying price at maturity<br>
+    $C_0$ = Initial underlying price
+  </p>
+
+  <label>Fixed Component F ($):</label>
+  <input id="fixed" placeholder="Enter fixed component F" />
+
+  <label>Participation Rate α (decimal):</label>
+  <input id="alpha" placeholder="Enter participation rate α" />
+
+  <label>Initial Underlying Price C₀ ($):</label>
+  <input id="C0" placeholder="Enter initial underlying price" />
+
+  <label>Underlying Price at Maturity C_T ($):</label>
+  <input id="CT" placeholder="Enter underlying price at maturity" />
+
+  <button class="btn" onclick="calculateStructuredNote()">Calculate Price</button>
+
+  <div id="output" class="result"></div>
+
+  <hr style="margin: 30px 0;">
+
+  <h2>Model Interpretation</h2>
+  <ul>
+    <li>The structured note combines a fixed payment ($F$) and a variable component based on the underlying asset's performance.</li>
+    <li>The participation rate α determines the exposure to the underlying's change from $C_0$ to $C_T$.</li>
+    <li>Positive α increases the note's payoff when the underlying rises; negative α can create inverse exposure.</li>
+  </ul>
+
+  <h2>Key Assumptions</h2>
+  <ul>
+    <li>Underlying price $C_T$ is known or estimated at maturity.</li>
+    <li>Linear participation in underlying price movements.</li>
+    <li>No early redemption or callable features (for simplicity).</li>
+    <li>No transaction costs or taxes considered.</li>
+  </ul>
+
+  <script>
+    function calculateStructuredNote() {
+      const F = parseFloat(document.getElementById("fixed").value);
+      const alpha = parseFloat(document.getElementById("alpha").value);
+      const C0 = parseFloat(document.getElementById("C0").value);
+      const CT = parseFloat(document.getElementById("CT").value);
+
+      if ([F, alpha, C0, CT].some(v => isNaN(v))) {
+        document.getElementById("output").innerText = "Error: Please enter valid numerical values for all fields.";
+        return;
+      }
+
+      const Pn = F + alpha * (CT - C0);
+
+      document.getElementById("output").innerText =
+        `Structured Note Price Pₙ = ${Pn.toFixed(4)}`;
+    }
+  </script>
+
+</body>
+</html>

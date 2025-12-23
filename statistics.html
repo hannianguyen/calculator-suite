@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css" />
+  <title>Statistics Calculator</title>
+</head>
+<body>
+
+  <h1>Statistics Calculator</h1>
+
+  <label>Enter values (xᵢ) separated by commas:</label>
+  <input id="values" placeholder="e.g., 1,2,3,4" />
+
+  <label>Enter probabilities (pᵢ) separated by commas:</label>
+  <input id="probs" placeholder="e.g., 0.1,0.2,0.3,0.4" />
+
+  <button class="btn" onclick="calculateStats()">Calculate</button>
+
+  <div id="output" class="result"></div>
+
+
+<script>
+  function calculateStats() {
+    const valuesInput = document.getElementById("values").value;
+    const probsInput = document.getElementById("probs").value;
+
+    const x = valuesInput.split(',').map(Number);
+    const p = probsInput.split(',').map(Number);
+
+    if (x.length !== p.length || x.some(isNaN) || p.some(isNaN)) {
+      document.getElementById("output").innerText = "Error: Values and probabilities must be numbers and have the same length.";
+      return;
+    }
+
+    const sumP = p.reduce((a,b) => a+b, 0);
+    if (Math.abs(sumP - 1) > 0.001) {
+      document.getElementById("output").innerText = "Error: Probabilities must sum to 1.";
+      return;
+    }
+
+    // Expected value
+    const expected = x.reduce((acc, xi, i) => acc + xi * p[i], 0);
+
+    // Variance
+    const variance = x.reduce((acc, xi, i) => acc + p[i] * Math.pow(xi - expected, 2), 0);
+
+    // Standard deviation
+    const stdDev = Math.sqrt(variance);
+
+    document.getElementById("output").innerText =
+      `Expected Value E[X] = ${expected.toFixed(4)}\n` +
+      `Variance Var(X) = ${variance.toFixed(4)}\n` +
+      `Standard Deviation σ = ${stdDev.toFixed(4)}`;
+  }
+</script>
+
+</body>
+</html>
