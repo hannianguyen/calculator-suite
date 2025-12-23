@@ -28,24 +28,17 @@ Thi is a comprehensive interactive web-based toolkit for financial analysts, qua
 - **Bond Pricing**: Computes traditional bond price from coupon, face value, yield, and periods.
 
 ### 6. Credit & Statistics
-- **Altman Z-Score**: Credit risk assessment for firms.
+- **Altman Z-Score**: Credit risk assessment.
 - **Basic Statistics**: Expected value, variance, standard deviation, and linear regression.
 
-## Key Assumptions
-- Continuous compounding and no arbitrage.
-- Markets are frictionless and complete.
-- Stochastic processes assume normally distributed random shocks.
-- Risk-free rate and volatility are constant over the horizon.
-
-
-## How to Use
-Open `index.html` in a web browser.
+## How to access
+Open (https://hannianguyen.github.io/calculator-suite/) in a web browser.
 
 ## Technologies
-- **HTML/CSS/JavaScript**: Core frontend development.
-- **MathJax**: For rendering mathematical formulas.
-- **Canvas API**: For plotting GBM and futures simulation charts.
-- Optional: Can integrate **Chart.js** or **Plotly.js** for enhanced visualization.
+- HTML/CSS/JavaScript
+- MathJax
+- Canvas API
+- Chart.js, Plotly.js
 
 
 **Author:** Ha Nguyen  
